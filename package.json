@@ -20,19 +20,20 @@
   "bugs": {
     "url": "https://github.com/cantidio/node-ls-all/issues"
   },
-  "main": "build/lib/index.js",
+  "main": "./src/ls-all.js",
   "bin": {
-    "ls-all": "./build/bin/ls-all.js"
+    "ls-all": "./src/cli.js"
   },
   "type": "commonjs",
   "files": [
+    "src",
     "build/bin/ls-all.js",
     "build/lib/*.js"
   ],
   "scripts": {
-    "start": "node build/bin/ls-all.js",
+    "start": "node src/cli.js",
     "test": "node --test \"tests/*-test.js\"",
-    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"build/**/*.js\" --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=95 \"tests/*-test.js\"",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/*.js\" --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=95 \"tests/*-test.js\"",
     "lint": "biome check --error-on-warnings .",
     "format": "biome format --write ."
   },

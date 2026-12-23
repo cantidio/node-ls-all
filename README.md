@@ -64,8 +64,8 @@ npm test
 npm run coverage
 ```
 
-Edit the CommonJS files in `build/` directly. This preserves the paths
-published in 1.1.0 without a compilation step. The tests exercise the
+Edit the CommonJS files in `src/` directly. Small forwarding files in
+`build/` preserve the paths published in 1.1.0. The tests exercise the
 local library and CLI alongside the published version using temporary
 directories. Run `npm run format` to apply Biome formatting.
 

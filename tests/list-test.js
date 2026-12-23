@@ -184,7 +184,7 @@ test('copies only own options on legacy runtimes without Object.assign', async (
   const { readFileSync } = require('node:fs');
   const { createRequire } = require('node:module');
   const { createContext, runInContext } = require('node:vm');
-  const filename = require.resolve('../build/lib/list');
+  const filename = require.resolve('..');
   const context = createContext({ module: {}, require: createRequire(filename) });
   runInContext('Object.assign = undefined', context);
   runInContext(readFileSync(filename, 'utf8'), context, { filename });
