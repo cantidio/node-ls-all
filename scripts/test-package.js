@@ -2,9 +2,18 @@
 
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
+const {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  rmSync,
+  writeFileSync,
+} = require('node:fs');
 const { tmpdir } = require('node:os');
-const { join, resolve } = require('node:path');
+const { join, normalize, resolve } = require('node:path');
 const pkg = require('../package.json');
 
 const npm = process.env.npm_execpath;
@@ -21,7 +30,7 @@ function run(...args) {
 
 function cli(...args) {
   // npm resolves the actual installed executable, including the .cmd shim on Windows.
-  return run(npm, 'run', '--silent', 'list', '--', ...args);
+  return run(npm, 'run', '--silent', 'list', '--', '--no-color', ...args);
 }
 
 try {
@@ -87,6 +96,16 @@ try {
   writeFileSync(join(cwd, 'project/docs/guide.txt'), 'example');
   cpSync('tests/consumer', cwd, { recursive: true });
   run('javascript.mjs');
+  const readme = readFileSync(join(installed, 'README.md'), 'utf8').replaceAll('\r\n', '\n');
+  const examples = [...readme.matchAll(/^```(js|mjs|ts)\n([\s\S]*?)^```$/gm)];
+  assert.deepEqual(
+    examples.map((match) => match[1]),
+    ['js', 'mjs', 'ts']
+  );
+  for (const [, language, source] of examples) {
+    const extension = { js: 'cjs', mjs: 'mjs', ts: 'mts' }[language];
+    writeFileSync(join(cwd, `readme-${language}.${extension}`), source);
+  }
   execFileSync(
     process.execPath,
     [
@@ -98,17 +117,38 @@ try {
       'es2022',
       'commonjs.cts',
       'module.mts',
+      'readme-ts.mts',
     ],
     { cwd, stdio: 'inherit' }
   );
   run('commonjs.cjs');
   run('module.mjs');
-  assert.equal(cli('--version').trim(), pkg.version);
-  assert.match(cli('--help'), /--no-follow-symlinks/);
-  assert.equal(cli('--no-color', '-r', './project'), 'project\n  docs\n    guide.txt\n');
-  assert.equal(cli('--no-color', '-rf', 'project', 'empty'), 'project\ndocs\nguide.txt\nempty\n');
+  const outputs = [...readme.matchAll(/^```json\n([\s\S]*?)^```$/gm)].map((match) =>
+    JSON.parse(match[1], (_, value) => {
+      // The README shows POSIX separators and directory permissions.
+      if (process.platform === 'win32' && value?.path) {
+        value.path = normalize(value.path);
+        value.mode.exec = Boolean(statSync(join(cwd, value.path)).mode & 0o100);
+      }
+      return value;
+    })
+  );
+  assert.deepEqual(outputs, [JSON.parse(run('readme-js.cjs')), JSON.parse(run('readme-mjs.mjs'))]);
+  assert.deepEqual(JSON.parse(run('readme-ts.mjs')), [join('project', 'docs', 'guide.txt')]);
+
+  const commands = [...readme.matchAll(/^ls-all(.*)$/gm)].map((match) => match[1].trim());
+  const results = commands.map((args) => cli(...(args ? args.split(' ') : [])));
+  const flat = 'project\ndocs\nguide.txt\n';
+  assert.equal(results.length, 7);
+  assert.equal(results[0], ['.', ...readdirSync(cwd).map((name) => `  ${name}`), ''].join('\n'));
+  assert.equal(results[1], 'project\n  docs\nempty\n');
+  assert.equal(results[2], 'project\n  docs\n    guide.txt\n');
+  assert.equal(results[3], flat);
+  assert.equal(results[4], flat);
+  assert.match(results[5], /--no-follow-symlinks/);
+  assert.equal(results[6].trim(), pkg.version);
   assert.equal(run(join(installed, 'build/bin/ls-all.js'), '--version').trim(), pkg.version);
-  console.log('Packed CommonJS, ESM, TypeScript and CLI consumers passed.');
+  console.log('Packed CommonJS, ESM, TypeScript, CLI and README examples passed.');
 } finally {
   rmSync(cwd, { recursive: true, force: true, maxRetries: 3 });
 }

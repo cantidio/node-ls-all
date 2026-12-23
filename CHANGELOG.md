@@ -1,0 +1,43 @@
+# Changelog
+
+## Unreleased
+
+### Added
+
+- Set `followSymlinks: false` or pass `--no-follow-symlinks` to list links
+  as leaves without reading their targets. Following links remains the
+  default, including links outside a root.
+- Added TypeScript declarations for CommonJS and ES module consumers.
+  The `flatten` option determines whether entries include `files`.
+
+### Fixed
+
+- Regular files and directories no longer report unrelated link or
+  socket flags. Symlinks and junctions retain `link: true`. A followed
+  link gets its directory, socket and owner execute flags from its target.
+- Recursive ancestor cycles reject with `ELOOP`. Dangling targets, entries
+  removed mid-scan and other filesystem failures now reject the Promise
+  instead of throwing from a filesystem callback. Missing arguments and
+  invalid paths also reject. Handle these failures with `await` inside
+  `try`/`catch` or a Promise rejection handler.
+- CLI switches before paths no longer consume the next path. Numeric names
+  stay strings. For example, `ls-all -r src` lists `src` instead of falling
+  back to the working directory.
+- CLI failures now use stderr and exit code 1. Unknown options return 2.
+  Use `--` before a dash-prefixed directory. Redirected output is plain by
+  default, `NO_COLOR` disables styling and ordinary files use the terminal’s
+  default foreground. Basenames and indentation are unchanged.
+
+### Changed
+
+- Replaced blocking metadata calls with asynchronous traversal bounded to
+  16 outstanding operations per listing. Kept input root order and the
+  filesystem’s sibling order.
+- Removed `meow` and `colors`. The only runtime dependency is
+  `tree-flatten` 1.2.0 or a compatible newer 1.x release.
+- Load CommonJS directly from `src/`. Existing `build/` imports and the
+  executable path remain available. No new runtime engine requirement.
+
+## 1.1.0 (2016-03-24)
+
+- Added `flatten` and `-f` for root-first, depth-first listings.
