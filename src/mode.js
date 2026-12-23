@@ -1,18 +1,20 @@
 'use strict';
 
-var modeMap = {
-  exec: 64, // S_IXUSR
-  dir: 16384, // S_IFDIR
-  link: 40960, // S_IFLNK
-  socket: 49152, // S_IFSOCK
-};
-
-module.exports = function FileMode(mode) {
-  if (!(this instanceof FileMode)) {
-    throw new TypeError('Cannot call a class as a function');
+module.exports = function FileMode(stats, target) {
+  // Keep the numeric constructor used by callers of ls-all/build/lib/mode.
+  var type;
+  if (typeof stats === 'number') {
+    type = stats & 61440; // S_IFMT
+    this.exec = Boolean(stats & 64);
+    this.dir = type === 16384;
+    this.link = type === 40960;
+    this.socket = type === 49152;
+    return;
   }
 
-  Object.keys(modeMap).forEach(function (key) {
-    this[key] = Boolean(mode & modeMap[key]);
-  }, this);
+  var effective = target || stats;
+  this.exec = Boolean(effective.mode & 64); // S_IXUSR, including directory search permission.
+  this.dir = effective.isDirectory();
+  this.link = stats.isSymbolicLink();
+  this.socket = effective.isSocket();
 };

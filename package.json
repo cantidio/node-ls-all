@@ -35,12 +35,14 @@
     "test": "node --test \"tests/*-test.js\"",
     "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/*.js\" --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=95 \"tests/*-test.js\"",
     "lint": "biome check --error-on-warnings .",
-    "format": "biome format --write ."
+    "format": "biome format --write .",
+    "benchmark": "node --expose-gc benchmarks/list.js",
+    "test:performance": "node benchmarks/list.js --check"
   },
   "dependencies": {
     "colors": "^1.1.2",
     "meow": "^3.7.0",
-    "tree-flatten": "^1.0.0"
+    "tree-flatten": "^1.2.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

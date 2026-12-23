@@ -180,24 +180,20 @@ function regressionTests(list) {
 describe('npm 1.1.0', () => regressionTests(require('ls-all-v1')));
 describe('working tree', () => regressionTests(require('..')));
 
-test('copies only own options on legacy runtimes without Object.assign', async (t) => {
-  const { readFileSync } = require('node:fs');
-  const { createRequire } = require('node:module');
-  const { createContext, runInContext } = require('node:vm');
-  const filename = require.resolve('..');
-  const context = createContext({ module: {}, require: createRequire(filename) });
-  runInContext('Object.assign = undefined', context);
-  runInContext(readFileSync(filename, 'utf8'), context, { filename });
-
+test('snapshots the input paths and own options before yielding', async (t) => {
   const root = fixture(t);
   const dir = join(root, 'dir');
   mkdirSync(dir);
   writeFileSync(join(dir, 'child'), '');
   const options = Object.create({ recurse: true });
   options.flatten = true;
-  const rows = await context.module.exports([root], options);
+  const paths = [root];
+  const pending = require('..')(paths, options);
+  options.flatten = false;
+  paths.length = 0;
+  const rows = await pending;
   assert.deepEqual(
-    Array.from(rows, (row) => row.path),
+    rows.map((row) => row.path),
     [root, dir]
   );
   assert.ok(rows.every((row) => !('files' in row)));

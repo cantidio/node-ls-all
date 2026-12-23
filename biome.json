@@ -8,7 +8,7 @@
       "linter": {
         "rules": {
           "suspicious": { "noVar": "off", "noPrototypeBuiltins": "off" },
-          "style": { "useNodejsImportProtocol": "off" },
+          "style": { "useNodejsImportProtocol": "off", "useTemplate": "off" },
           "complexity": { "useArrowFunction": "off" }
         }
       }
