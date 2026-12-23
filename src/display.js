@@ -1,34 +1,30 @@
 'use strict';
 
-var colors = require('colors/safe');
 var basename = require('path').basename;
-var identChar = ' ';
-var identSize = 2;
 
-function getFileColor(file) {
-  if (file.mode.dir) {
-    return colors.blue.bold;
-  } else if (file.mode.exec) {
-    return colors.red.bold;
-  } else {
-    return colors.black;
+function useColor(requested) {
+  var env = process.env;
+  if (env.NO_COLOR || env.NODE_DISABLE_COLORS) return false;
+  if (requested !== undefined) return requested;
+  if (env.FORCE_COLOR !== undefined) return env.FORCE_COLOR !== '0';
+  return process.stdout.isTTY && env.TERM !== 'dumb';
+}
+
+module.exports = function display(files, spaces, requested) {
+  var color = useColor(requested);
+
+  function print(entries, indent) {
+    entries.forEach(function (entry) {
+      var name = basename(entry.path);
+      var style;
+      if (color && (entry.mode.dir || entry.mode.exec)) {
+        style = entry.mode.dir ? '\x1b[34m' : '\x1b[31m';
+        name = style + '\x1b[1m' + name + '\x1b[22m\x1b[39m';
+      }
+      console.log(indent + name);
+      if (entry.files && entry.files.length > 0) print(entry.files, indent + '  ');
+    });
   }
-}
 
-function printFile(file, spaces) {
-  var color = getFileColor(file);
-  var ident = identChar.repeat(spaces);
-  var name = basename(file.path);
-  var msg = color(name);
-
-  console.log(ident + msg);
-}
-
-module.exports = function displayFiles(files, spaces) {
-  files.forEach(function (file) {
-    printFile(file, spaces);
-    if (file.files && file.files.length > 0) {
-      displayFiles(file.files, spaces + identSize);
-    }
-  });
+  print(files, ' '.repeat(spaces));
 };
