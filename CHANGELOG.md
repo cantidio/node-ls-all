@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.2.0 (2026-12-23)
+## 2.0.0 (2026-12-23)
+
+### Breaking changes
+
+- Removed `build/`. Import the listing function from `ls-all` in CommonJS
+  and ES modules. Run the installed `ls-all` command in scripts. The internal
+  mode and display helpers are no longer available under their old paths.
 
 ### Added
 
@@ -35,8 +41,8 @@
   filesystem’s sibling order.
 - Removed `meow` and `colors`. The only runtime dependency is
   `tree-flatten` 1.2.0 or a compatible newer 1.x release.
-- Load CommonJS directly from `src/`. Existing `build/` imports and the
-  executable path remain available. No new runtime engine requirement.
+- Load the library and CLI directly from `src/`. The runtime engine
+  policy is unchanged.
 
 ## 1.1.0 (2016-03-24)
 

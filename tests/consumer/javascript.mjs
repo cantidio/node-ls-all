@@ -5,12 +5,6 @@ import list from 'ls-all';
 
 const require = createRequire(import.meta.url);
 assert.equal(list, require('ls-all'));
-for (const name of ['lib', 'lib/list', 'lib/index.js']) {
-  assert.equal(list, require(`ls-all/build/${name}`));
-}
-assert.equal(typeof require('ls-all/build/lib/display'), 'function');
-const Mode = require('ls-all/build/lib/mode');
-assert.equal(new Mode(0o100755).exec, true);
 const roots = await list(['./project', 'empty']);
 assert.deepEqual(
   roots.map((root) => root.path),

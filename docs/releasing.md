@@ -5,10 +5,8 @@ workflow. The package version, tags and publication are separate maintainer
 decisions.
 
 1. Review [the changelog](../CHANGELOG.md) under [Semantic Versioning](https://semver.org/).
-   The new option and declarations support a minor release if the CLI and
-   rejection changes are accepted as fixes. Call them out in the release
-   notes. Revisit a major release before changing default link handling,
-   dropping existing imports or raising the minimum Node version.
+   Version 2 removes the legacy `build/` paths. Include the
+   [migration instructions](../README.md#migrating-from-1x) in the release notes.
 2. Check the Windows, macOS and Linux jobs on the reviewed commit. Confirm
    the `github-pages` consumer still filters directories and maps the owner
    execute bit to the correct Git mode. Check that release notes warn about
@@ -20,7 +18,7 @@ decisions.
    graph separately with `npm audit --omit=dev`.
 4. Inspect both `npm pack --dry-run` and the actual tarball from `npm pack`.
    Compare the contents to [the package test](../scripts/test-package.js).
-   Confirm both CLI paths have LF shebangs and executable permissions on
+   Confirm `src/cli.js` has an LF shebang and executable permissions on
    POSIX. Run `publint --strict` and `attw` against that exact tarball.
 5. Review npm maintainers and two-factor authentication. Check whether any
    old Travis publishing credentials are still active and revoke obsolete

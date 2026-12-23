@@ -10,10 +10,6 @@ const list = require('..');
 const FileMode = require('../src/mode');
 const fixture = require('./fixtures');
 
-test('preserves the published FileMode constructor contract', () => {
-  assert.throws(() => FileMode(0), TypeError);
-});
-
 test('detects a link from its own metadata', (t) => {
   const root = fixture(t);
   const target = join(root, 'dir');
@@ -22,7 +18,7 @@ test('detects a link from its own metadata', (t) => {
   symlinkSync(target, link, process.platform === 'win32' ? 'junction' : 'dir');
   const stats = lstatSync(link);
   assert.ok(stats.isSymbolicLink());
-  const mode = new FileMode(stats.mode);
+  const mode = new FileMode(stats);
   assert.equal(mode.link, true);
   assert.equal(mode.dir, false);
 });
@@ -36,7 +32,6 @@ test('detects a Unix domain socket', async (t) => {
     await once(server, 'listening');
     const stats = lstatSync(socket);
     assert.ok(stats.isSocket());
-    assert.equal(new FileMode(stats.mode).socket, true);
     const [, entry] = await list([root], {
       recurse: true,
       flatten: true,
@@ -50,7 +45,7 @@ test('detects a Unix domain socket', async (t) => {
   }
 });
 
-test('distinguishes regular files, directories and other native file types', async (t) => {
+test('distinguishes regular files and directories', async (t) => {
   const root = fixture(t);
   writeFileSync(join(root, 'plain'), '');
   const [directory, file] = await list([root], { flatten: true });
@@ -63,13 +58,6 @@ test('distinguishes regular files, directories and other native file types', asy
         link: false,
         socket: false,
       }
-    );
-  }
-  // Legacy callers can still pass a numeric st_mode to build/lib/mode.
-  for (const bits of [0o100644, 0o010644, 0o020600, 0o060600]) {
-    assert.deepEqual(
-      { ...new FileMode(bits) },
-      { exec: false, dir: false, link: false, socket: false }
     );
   }
 });

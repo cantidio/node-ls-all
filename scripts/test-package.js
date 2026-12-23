@@ -48,11 +48,6 @@ try {
   assert.deepEqual(files, [
     'LICENSE',
     'README.md',
-    'build/bin/ls-all.js',
-    'build/lib/display.js',
-    'build/lib/index.js',
-    'build/lib/list.js',
-    'build/lib/mode.js',
     'package.json',
     'src/cli.js',
     'src/display.js',
@@ -62,11 +57,8 @@ try {
   ]);
   console.log(pack.filename, pack.size, 'bytes', files);
   if (process.platform !== 'win32') {
-    for (const file of pack.files.filter(
-      (file) => file.path === 'src/cli.js' || file.path === 'build/bin/ls-all.js'
-    )) {
-      assert.ok(file.mode & 0o111, file.path);
-    }
+    const bin = pack.files.find((file) => file.path === 'src/cli.js');
+    assert.ok(bin.mode & 0o111, bin.path);
   }
 
   writeFileSync(
@@ -147,7 +139,6 @@ try {
   assert.equal(results[4], flat);
   assert.match(results[5], /--no-follow-symlinks/);
   assert.equal(results[6].trim(), pkg.version);
-  assert.equal(run(join(installed, 'build/bin/ls-all.js'), '--version').trim(), pkg.version);
   console.log('Packed CommonJS, ESM, TypeScript, CLI and README examples passed.');
 } finally {
   rmSync(cwd, { recursive: true, force: true, maxRetries: 3 });

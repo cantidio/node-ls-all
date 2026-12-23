@@ -16,6 +16,12 @@ the hierarchy, paths and file modes together, or the same traversal in a CLI.
 npm install ls-all
 ```
 
+## Migrating from 1.x
+
+Version 2 removes `build/`. Replace imports from `ls-all/build/...` with
+`require('ls-all')` or `import list from 'ls-all'`. In scripts, run the
+installed `ls-all` command instead of calling `build/bin/ls-all.js` directly.
+
 ## Quick start with CommonJS
 
 Suppose `project` contains `docs/guide.txt`. The examples use a regular
@@ -185,9 +191,8 @@ npm run test:performance
 ```
 
 Edit `src/ls-all.js` and its adjacent declarations directly. The CLI is
-`src/cli.js`. The files under `build/` forward old npm paths to `src/`.
-No compilation is required. The package test installs a local tarball and
-runs JavaScript, TypeScript, CLI and README examples.
+`src/cli.js`. No compilation is required. The package test installs a local
+tarball and runs JavaScript, TypeScript, CLI and README examples.
 
 Traversal limits each call to 16 outstanding filesystem operations. It
 collects the tree in memory before flattening with

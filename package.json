@@ -1,6 +1,6 @@
 {
   "name": "ls-all",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "List files and directories as a tree or a flat array with a Promise API and CLI",
   "author": "Cantidio Fontes <aniquilatorbloody@gmail.com>",
   "license": "MIT",
@@ -29,9 +29,7 @@
     "ls-all": "./src/cli.js"
   },
   "files": [
-    "src",
-    "build/bin/ls-all.js",
-    "build/lib/*.js"
+    "src"
   ],
   "scripts": {
     "start": "node src/cli.js",
