@@ -10,6 +10,7 @@ const {
   readdirSync,
   statSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } = require('node:fs');
 const { tmpdir } = require('node:os');
@@ -137,8 +138,17 @@ try {
   assert.equal(results[2], 'project\n  docs\n    guide.txt\n');
   assert.equal(results[3], flat);
   assert.equal(results[4], flat);
-  assert.match(results[5], /--no-follow-symlinks/);
+  assert.match(results[5], /--follow-symlinks/);
   assert.equal(results[6].trim(), pkg.version);
+
+  symlinkSync(
+    join(cwd, 'project/docs'),
+    join(cwd, 'project/alias'),
+    process.platform === 'win32' ? 'junction' : 'dir'
+  );
+  assert.equal(cli('-r', 'project/alias'), 'alias\n');
+  assert.equal(cli('-r', '--follow-symlinks', 'project/alias'), 'alias\n  guide.txt\n');
+  assert.deepEqual(JSON.parse(run('readme-ts.mjs')), [join('project', 'docs', 'guide.txt')]);
   console.log('Packed CommonJS, ESM, TypeScript, CLI and README examples passed.');
 } finally {
   rmSync(cwd, { recursive: true, force: true, maxRetries: 3 });

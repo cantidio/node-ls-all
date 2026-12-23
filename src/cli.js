@@ -12,14 +12,15 @@ var help = [
   '',
   '  -r, --recurse         Include subdirectories',
   '  -f, --flatten         Print basenames without indentation',
-  '  --no-follow-symlinks  List links without reading their targets',
+  '  --follow-symlinks     Follow links, including targets outside the listed directories',
+  '  --no-follow-symlinks  List links without reading their targets (default)',
   '  --no-color            Disable terminal colors',
   '  --help                Show this help',
   '  --version             Print the version',
   '',
   'Examples:',
   '  ls-all ./src ./tests',
-  '  ls-all -rf --no-follow-symlinks ./src',
+  '  ls-all -rf --follow-symlinks ./src',
   '  ls-all -- -directory',
 ].join('\n');
 
@@ -48,8 +49,8 @@ function main(args) {
       options.recurse = arg === '--recurse';
     } else if (arg === '--flatten' || arg === '--no-flatten') {
       options.flatten = arg === '--flatten';
-    } else if (arg === '--no-follow-symlinks') {
-      options.followSymlinks = false;
+    } else if (arg === '--follow-symlinks' || arg === '--no-follow-symlinks') {
+      options.followSymlinks = arg === '--follow-symlinks';
     } else if (arg === '--no-color' || arg === '--color') {
       color = arg === '--color';
     } else if (arg[0] === '-' && arg.length > 1) {

@@ -139,7 +139,7 @@ test('keeps pipes plain by default and respects color settings', (t) => {
   assert.ok(invoke(cwd, ['--color']).stdout.includes('\x1b[34m'));
 });
 
-test('can list a link as a leaf on the CLI', (t) => {
+test('the CLI follows links only when explicitly enabled', (t) => {
   const cwd = fixture(t);
   const dir = fixture(t);
   writeFileSync(join(dir, 'outside'), '');
@@ -148,10 +148,14 @@ test('can list a link as a leaf on the CLI', (t) => {
     join(cwd, 'link'),
     process.platform === 'win32' ? 'junction' : 'dir'
   );
-  const result = invoke(cwd, ['-r', '--no-follow-symlinks']);
+  const result = invoke(cwd, ['-r']);
   assert.equal(result.status, 0);
   assert.equal(result.stdout, '.\n  link\n');
-  assert.equal(invoke(cwd, ['-r']).stdout, '.\n  link\n    outside\n');
+  assert.equal(invoke(cwd, ['-r', '--follow-symlinks']).stdout, '.\n  link\n    outside\n');
+  assert.equal(
+    invoke(cwd, ['-r', '--follow-symlinks', '--no-follow-symlinks']).stdout,
+    result.stdout
+  );
 });
 
 test('a closed pipeline is quiet and other output failures are reported', (t) => {

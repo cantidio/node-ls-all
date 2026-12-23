@@ -38,7 +38,7 @@ function fixtures(base) {
     ['100 x 8', [wide], { recurse: true }],
     ['100 x 8 flat', [wide], flat],
     ['16 roots', roots.slice(0, 16), flat],
-    ['12 links', [links], flat],
+    ['12 links', [links], { ...flat, followSymlinks: true }],
   ];
 }
 

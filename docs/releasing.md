@@ -5,12 +5,13 @@ workflow. The package version, tags and publication are separate maintainer
 decisions.
 
 1. Review [the changelog](../CHANGELOG.md) under [Semantic Versioning](https://semver.org/).
-   Version 2 removes the legacy `build/` paths. Include the
-   [migration instructions](../README.md#migrating-from-1x) in the release notes.
-2. Check the Windows, macOS and Linux jobs on the reviewed commit. Confirm
-   the `github-pages` consumer still filters directories and maps the owner
-   execute bit to the correct Git mode. Check that release notes warn about
-   following links outside a root.
+   Version 2 makes link traversal opt-in and removes the legacy `build/`
+   paths. Include the [migration instructions](../README.md#migrating-from-1x)
+   in the release notes.
+2. Check the Windows, macOS and Linux jobs on the reviewed commit. Warn
+   consumers that opening a returned path can follow a link. When migrating
+   `github-pages`, skip entries with `mode.link` or `mode.dir` before reading
+   blobs and verify the owner execute bit still maps to the correct Git mode.
 3. After version approval, update the package and lockfile together without
    creating a tag. Date the changelog. Repeat the [development checks](../README.md#development)
    from a clean checkout. The full npm audit includes the pinned 1.1.0

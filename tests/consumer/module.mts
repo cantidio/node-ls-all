@@ -1,6 +1,6 @@
 import list, { type Entry, type Options } from 'ls-all';
 
-const [root]: Entry[] = await list(['project'], { recurse: true });
+const [root]: Entry[] = await list(['project'], { recurse: true, followSymlinks: true });
 const path: string = root.files[0].files[0].path;
 if (!path.endsWith('guide.txt')) throw new Error('Expected nested result');
 

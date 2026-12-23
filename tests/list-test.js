@@ -124,7 +124,7 @@ function regressionTests(list) {
     for (const name of ['a', 'b']) {
       symlinkSync(target, join(root, name), process.platform === 'win32' ? 'junction' : 'dir');
     }
-    const files = await list([root], { recurse: true, flatten: true });
+    const files = await list([root], { recurse: true, flatten: true, followSymlinks: true });
     assert.deepEqual(
       files.filter((entry) => !entry.mode.dir).map((entry) => relative(root, entry.path)),
       ['a', 'b', 'target'].map((name) => join(name, 'file'))

@@ -4,15 +4,18 @@
 
 ### Breaking changes
 
+- Listings now treat symbolic links and Windows junctions as leaves by
+  default, including dangling links and link roots. This prevents a
+  recursive listing from following a link into an unrelated directory.
+  For 1.x traversal of trusted trees, set `followSymlinks: true` or use
+  `--follow-symlinks`. Callers that open returned paths should check
+  `mode.link` as well as `mode.dir` to skip links.
 - Removed `build/`. Import the listing function from `ls-all` in CommonJS
   and ES modules. Run the installed `ls-all` command in scripts. The internal
   mode and display helpers are no longer available under their old paths.
 
 ### Added
 
-- Set `followSymlinks: false` or pass `--no-follow-symlinks` to list links
-  as leaves without reading their targets. Following links remains the
-  default, including links outside a root.
 - Added TypeScript declarations for CommonJS and ES module consumers.
   The `flatten` option determines whether entries include `files`.
 
@@ -21,8 +24,9 @@
 - Regular files and directories no longer report unrelated link or
   socket flags. Symlinks and junctions retain `link: true`. A followed
   link gets its directory, socket and owner execute flags from its target.
-- Recursive ancestor cycles reject with `ELOOP`. Dangling targets, entries
-  removed mid-scan and other filesystem failures now reject the Promise
+- When following links, ancestor cycles reject with `ELOOP` and missing
+  targets normally reject with `ENOENT`. Entries removed mid-scan and
+  other filesystem failures now reject the Promise
   instead of throwing from a filesystem callback. Missing arguments and
   invalid paths also reject. Handle these failures with `await` inside
   `try`/`catch` or a Promise rejection handler.

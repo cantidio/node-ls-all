@@ -18,9 +18,13 @@ npm install ls-all
 
 ## Migrating from 1.x
 
-Version 2 removes `build/`. Replace imports from `ls-all/build/...` with
-`require('ls-all')` or `import list from 'ls-all'`. In scripts, run the
-installed `ls-all` command instead of calling `build/bin/ls-all.js` directly.
+Version 2 lists symbolic links and Windows junctions without following them.
+If you rely on 1.x traversal and trust the targets, set `followSymlinks: true`
+or pass `--follow-symlinks`. This can include files outside the requested roots.
+
+The `build/` directory is gone. Import the listing function with
+`require('ls-all')` or `import list from 'ls-all'` in place of an
+`ls-all/build/...` path. Run the installed `ls-all` command in scripts.
 
 ## Quick start with CommonJS
 
@@ -85,7 +89,9 @@ Flat entries omit `files` and retain their paths.
 import list from 'ls-all';
 
 const rows = await list(['project'], { recurse: true, flatten: true });
-const files: string[] = rows.filter(row => !row.mode.dir).map(row => row.path);
+const files: string[] = rows
+  .filter(row => !row.mode.dir && !row.mode.link)
+  .map(row => row.path);
 console.log(JSON.stringify(files));
 ```
 
@@ -106,7 +112,7 @@ independent entries. Hidden names are included.
 | --- | --- | --- |
 | `recurse` | `false` | Visit subdirectories. Otherwise list each root and its immediate children. |
 | `flatten` | `false` | Return entries in depth-first preorder, with each root first. This flag alone does not enable recursion. |
-| `followSymlinks` | `true` | Follow file links, directory links and Windows junctions. Set to `false` to list links as leaves. |
+| `followSymlinks` | `false` | Read link targets and allow traversal through directory links and Windows junctions. |
 
 Paths use Node’s native separators. Relative paths stay relative, a
 leading `./` is normalized away and absolute paths stay absolute. Siblings
@@ -128,15 +134,19 @@ same four fields.
 
 ### Links and errors
 
-**By default, a link can lead outside the supplied directory.** A followed
-link uses its target’s permissions and type. Each alias keeps its own path.
-A recursive link to an ancestor rejects with `ELOOP`. A dangling target
-normally rejects with `ENOENT`.
+By default, links are leaves with `mode.link` set to `true` and `mode.dir`
+set to `false`. They have their own permissions and no children. This also
+applies to dangling links and links passed directly as roots.
 
-With `followSymlinks: false`, links, including dangling links and explicit
-link roots, use their own metadata and have no children. This avoids
-reading their targets. Use trusted root paths. The OS can still resolve
-links in intermediate path components, and files can change during a scan.
+**Opening a returned path can still follow a link.** To avoid link targets
+when reading or copying files, leave traversal disabled and skip entries
+with `mode.link`. Use trusted root paths. The OS can resolve links in
+intermediate path components, and files can change during a scan.
+
+With `followSymlinks: true`, each link keeps its own path and uses the
+target’s permissions and type. Recursive listings can leave the supplied
+roots. A recursive link to an ancestor rejects with `ELOOP`. A dangling
+target normally rejects with `ENOENT`.
 
 Use `try`/`catch` around `await list(...)` or handle the returned Promise
 with `.catch()`. A missing path, a file used as a directory, insufficient
@@ -154,7 +164,7 @@ ls-all
 ls-all ./project ./empty
 ls-all -r ./project
 ls-all --recurse --flatten ./project
-ls-all -rf --no-follow-symlinks ./project
+ls-all -rf --follow-symlinks ./project
 ls-all --help
 ls-all --version
 ```
@@ -163,7 +173,8 @@ ls-all --version
 | --- | --- |
 | `-r`, `--recurse` | Descend into directories. |
 | `-f`, `--flatten` | Remove indentation. |
-| `--no-follow-symlinks` | Print links without following them. |
+| `--follow-symlinks` | Follow links, including targets outside the listed directories. |
+| `--no-follow-symlinks` | Print links without following them (default). |
 | `--color`, `--no-color` | Request or disable terminal colors. |
 | `--help`, `--version` | Print usage or the installed version. |
 | `--` | Treat the remaining arguments as paths, including names starting with a dash. |

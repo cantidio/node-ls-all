@@ -18,7 +18,7 @@ declare namespace list {
     recurse?: boolean;
     /** Omit the files property and return one row per entry. Defaults to false. */
     flatten?: boolean;
-    /** Follow link targets, even outside the supplied roots. Defaults to true. */
+    /** Follow link targets, even outside the supplied roots. Defaults to false. */
     followSymlinks?: boolean;
   }
 

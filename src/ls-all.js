@@ -17,11 +17,18 @@ function read(method, file) {
   });
 }
 
-// A trailing separator would make lstat follow a directory link. Keep drive and UNC roots intact.
+// A trailing slash or '/.' makes lstat follow a directory link. Preserve drive and UNC roots.
 function rootName(file) {
   var end = file.length;
   var root = path.parse(file).root;
-  while (end > root.length && (file[end - 1] === '/' || file[end - 1] === path.sep)) end--;
+  function separator(char) {
+    return char === '/' || char === path.sep;
+  }
+  while (end > root.length) {
+    if (separator(file[end - 1])) end--;
+    else if (file[end - 1] === '.' && separator(file[end - 2])) end--;
+    else break;
+  }
   return file.slice(0, end);
 }
 
@@ -142,7 +149,7 @@ function list(paths, options) {
       throw new TypeError('Expected followSymlinks to be a boolean');
     }
     var flat = option('flatten');
-    var result = walk(roots, option('recurse'), follow !== false);
+    var result = walk(roots, option('recurse'), follow === true);
     resolve(flat ? result.then(flattenRoots) : result);
   });
 }
