@@ -1,17 +1,19 @@
 {
   "name": "ls-all",
   "version": "1.1.0",
-  "description": "A simplistic deep file listing module for node (ls -Rla)",
+  "description": "List files and directories as a tree or a flat array with a Promise API and CLI",
   "author": "Cantidio Fontes <aniquilatorbloody@gmail.com>",
   "license": "MIT",
   "homepage": "https://github.com/cantidio/node-ls-all#readme",
   "keywords": [
     "ls",
-    "all",
-    "recursive",
-    "list",
     "files",
-    "fs"
+    "directories",
+    "recursive",
+    "tree",
+    "flatten",
+    "filesystem",
+    "cli"
   ],
   "repository": {
     "type": "git",
@@ -21,10 +23,11 @@
     "url": "https://github.com/cantidio/node-ls-all/issues"
   },
   "main": "./src/ls-all.js",
+  "types": "./src/ls-all.d.ts",
+  "type": "commonjs",
   "bin": {
     "ls-all": "./src/cli.js"
   },
-  "type": "commonjs",
   "files": [
     "src",
     "build/bin/ls-all.js",
@@ -37,13 +40,15 @@
     "lint": "biome check --error-on-warnings .",
     "format": "biome format --write .",
     "benchmark": "node --expose-gc benchmarks/list.js",
-    "test:performance": "node benchmarks/list.js --check"
+    "test:performance": "node benchmarks/list.js --check",
+    "test:package": "node scripts/test-package.js"
   },
   "dependencies": {
     "tree-flatten": "^1.2.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
-    "ls-all-v1": "npm:ls-all@1.1.0"
+    "ls-all-v1": "npm:ls-all@1.1.0",
+    "typescript": "7.1.2"
   }
 }
