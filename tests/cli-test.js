@@ -5,6 +5,7 @@ const { spawnSync } = require('node:child_process');
 const { chmodSync, mkdirSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { describe, test } = require('node:test');
+const pkg = require('../package.json');
 const fixture = require('./fixtures');
 
 function regressionTests(cli, version) {
@@ -98,4 +99,4 @@ function regressionTests(cli, version) {
 describe('npm 1.1.0 CLI', () =>
   regressionTests(require.resolve('ls-all-v1/build/bin/ls-all.js'), '1.1.0'));
 describe('working tree CLI', () =>
-  regressionTests(require.resolve('../src/bin/ls-all.js'), require('../package.json').version));
+  regressionTests(join(__dirname, '..', pkg.bin['ls-all']), pkg.version));

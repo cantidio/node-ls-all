@@ -6,8 +6,12 @@ const { lstatSync, mkdirSync, symlinkSync } = require('node:fs');
 const { createServer } = require('node:net');
 const { join } = require('node:path');
 const { test } = require('node:test');
-const FileMode = require('../src/lib/mode');
+const FileMode = require('../build/lib/mode');
 const fixture = require('./fixtures');
+
+test('preserves the published FileMode constructor contract', () => {
+  assert.throws(() => FileMode(0), TypeError);
+});
 
 test('detects a link from its own metadata', (t) => {
   const root = fixture(t);

@@ -1,9 +1,9 @@
 'use strict';
-const colors = require('colors/safe');
-const basename = require('path').basename;
-const fullPath = false;
-const identChar = ' ';
-const identSize = 2;
+
+var colors = require('colors/safe');
+var basename = require('path').basename;
+var identChar = ' ';
+var identSize = 2;
 
 function getFileColor(file) {
   if (file.mode.dir) {
@@ -16,16 +16,16 @@ function getFileColor(file) {
 }
 
 function printFile(file, spaces) {
-  const color = getFileColor(file);
-  const ident = identChar.repeat(spaces);
-  const name = fullPath ? file.path : basename(file.path);
-  const msg = color(name);
+  var color = getFileColor(file);
+  var ident = identChar.repeat(spaces);
+  var name = basename(file.path);
+  var msg = color(name);
 
-  console.log(`${ident}${msg}`);
+  console.log(ident + msg);
 }
 
 module.exports = function displayFiles(files, spaces) {
-  files.forEach((file)=> {
+  files.forEach(function (file) {
     printFile(file, spaces);
     if (file.files && file.files.length > 0) {
       displayFiles(file.files, spaces + identSize);
