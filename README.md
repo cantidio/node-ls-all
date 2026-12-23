@@ -1,13 +1,7 @@
-[![NPM](https://nodei.co/npm/ls-all.png)](https://nodei.co/npm/ls-all/)
-
-[![Build Status](https://travis-ci.org/cantidio/node-ls-all.svg?branch=master)](https://travis-ci.org/cantidio/node-ls-all)
-[![Code Climate](https://codeclimate.com/github/cantidio/node-ls-all/badges/gpa.svg)](https://codeclimate.com/github/cantidio/node-ls-all)
-[![Test Coverage](https://codeclimate.com/github/cantidio/node-ls-all/badges/coverage.svg)](https://codeclimate.com/github/cantidio/node-ls-all/coverage)
-[![Dependencies](https://david-dm.org/cantidio/node-ls-all.svg)](https://david-dm.org/cantidio/node-ls-all)
-[![devDependencies Status](https://david-dm.org/cantidio/node-ls-all/dev-status.svg)](https://david-dm.org/cantidio/node-ls-all#info=devDependencies)
-
-
 # LS-ALL
+
+[![npm version](https://img.shields.io/npm/v/ls-all)](https://www.npmjs.com/package/ls-all)
+[![Monthly npm downloads](https://img.shields.io/npm/dm/ls-all)](https://api.npmjs.org/downloads/point/last-month/ls-all)
 
 A simplistic deep file listing module for node (ls -Rla)
 
@@ -58,5 +52,22 @@ list([
 ```
 Logs the file tree of the given paths.
 
-### License
+## Development
+
+Use a current Node.js LTS release for development. The package has no
+declared minimum Node.js version.
+
+```sh
+npm ci
+npm run lint
+npm test
+npm run coverage
+```
+
+Edit the CommonJS files in `build/` directly. This preserves the paths
+published in 1.1.0 without a compilation step. The tests exercise the
+local library and CLI alongside the published version using temporary
+directories. Run `npm run format` to apply Biome formatting.
+
+## License
 MIT
