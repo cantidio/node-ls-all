@@ -17,9 +17,11 @@ module.exports = function display(files, spaces, requested) {
     entries.forEach(function (entry) {
       var name = basename(entry.path);
       var style;
-      if (color && (entry.mode.dir || entry.mode.exec)) {
-        style = entry.mode.dir ? '\x1b[34m' : '\x1b[31m';
-        name = style + '\x1b[1m' + name + '\x1b[22m\x1b[39m';
+      if (color) {
+        if (entry.mode.link) style = '\x1b[36m';
+        else if (entry.mode.dir) style = '\x1b[34m';
+        else if (entry.mode.exec) style = '\x1b[31m';
+        if (style) name = style + '\x1b[1m' + name + '\x1b[22m\x1b[39m';
       }
       console.log(indent + name);
       if (entry.files && entry.files.length > 0) print(entry.files, indent + '  ');

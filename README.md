@@ -172,7 +172,9 @@ ls-all --version
 | Option | Behavior |
 | --- | --- |
 | `-r`, `--recurse` | Descend into directories. |
+| `--no-recurse` | List only roots and their immediate children. |
 | `-f`, `--flatten` | Remove indentation. |
+| `--no-flatten` | Restore indentation. |
 | `--follow-symlinks` | Follow links, including targets outside the listed directories. |
 | `--no-follow-symlinks` | Print links without following them (default). |
 | `--color`, `--no-color` | Request or disable terminal colors. |
@@ -185,7 +187,12 @@ the API when you need to distinguish files by path.
 
 Output goes to stdout. Errors go to stderr. Exit codes are 0 for success,
 1 for filesystem or output failure and 2 for unknown options. Redirected
-output is plain unless colors are requested. `NO_COLOR` disables styling.
+output is plain unless colors are requested.
+
+With colors enabled, links appear cyan even when followed. Directories
+appear blue and executable files red. A nonempty `NO_COLOR` or
+`NODE_DISABLE_COLORS` disables styling even with `--color`. Explicit color
+flags take precedence over `FORCE_COLOR`.
 
 ## Development
 
@@ -208,8 +215,10 @@ tarball and runs JavaScript, TypeScript, CLI and README examples.
 Traversal limits each call to 16 outstanding filesystem operations. It
 collects the tree in memory before flattening with
 [tree-flatten](https://github.com/cantidio/node-tree-flatten). The performance
-check verifies order and operation counts against npm 1.1.0. Run
-`npm run benchmark` for local medians across seven filesystem fixtures.
+check verifies order and operation counts against npm 1.1.0. In local
+4,000-file tests, asynchronous traversal reduced event-loop pauses but
+used more heap. Total scan time varied and was sometimes slower than 1.1.0.
+Run `npm run benchmark` for local medians across seven filesystem fixtures.
 
 ## License
 

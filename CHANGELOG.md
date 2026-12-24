@@ -40,6 +40,8 @@
 
 ### Changed
 
+- The CLI displays symbolic links and junctions in cyan when colors are
+  enabled, including when following their targets.
 - Replaced blocking metadata calls with asynchronous traversal bounded to
   16 outstanding operations per listing. Kept input root order and the
   filesystem’s sibling order.

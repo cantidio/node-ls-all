@@ -116,6 +116,14 @@ test('does not consume positional directories as values of boolean options', (t)
   assert.equal(invoke(cwd, ['-r', 'src']).stdout, 'src\n  sub\n    file\n');
 });
 
+test('negative switches override recursion and flattening independently', (t) => {
+  const cwd = fixture(t);
+  mkdirSync(join(cwd, 'dir'));
+  writeFileSync(join(cwd, 'dir', 'file'), '');
+  assert.equal(invoke(cwd, ['-rf', '--no-recurse']).stdout, '.\ndir\n');
+  assert.equal(invoke(cwd, ['-rf', '--no-flatten']).stdout, '.\n  dir\n    file\n');
+});
+
 test('keeps errors off stdout and returns a failure status', (t) => {
   const cwd = fixture(t);
   for (const [arg, code, pattern] of [
@@ -151,6 +159,10 @@ test('the CLI follows links only when explicitly enabled', (t) => {
   const result = invoke(cwd, ['-r']);
   assert.equal(result.status, 0);
   assert.equal(result.stdout, '.\n  link\n');
+  for (const args of [[], ['--follow-symlinks']]) {
+    const output = invoke(cwd, ['--color', ...args]).stdout;
+    assert.ok(output.includes('\x1b[36m\x1b[1mlink'));
+  }
   assert.equal(invoke(cwd, ['-r', '--follow-symlinks']).stdout, '.\n  link\n    outside\n');
   assert.equal(
     invoke(cwd, ['-r', '--follow-symlinks', '--no-follow-symlinks']).stdout,
